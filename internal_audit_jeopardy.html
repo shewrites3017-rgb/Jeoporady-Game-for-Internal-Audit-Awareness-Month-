@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Internal Audit Awareness Month Jeopardy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; min-height: 100vh; padding: 24px 16px; color: #1a1a2e; }
+  h1 { text-align: center; font-size: 22px; font-weight: 600; color: #0C447C; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 13px; color: #5a6a7a; margin-bottom: 20px; }
+  .score-bar { display: flex; align-items: center; gap: 20px; background: #fff; border-radius: 10px; padding: 12px 20px; border: 1px solid #dde3ec; margin-bottom: 16px; max-width: 720px; margin-left: auto; margin-right: auto; }
+  .score-label { font-size: 13px; color: #5a6a7a; }
+  .score-val { font-size: 24px; font-weight: 600; color: #185FA5; }
+  .progress { font-size: 13px; color: #5a6a7a; margin-left: auto; }
+  .board-wrap { max-width: 720px; margin: 0 auto 12px; }
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .cat-header { background: #0C447C; color: #B5D4F4; font-size: 11px; font-weight: 600; text-align: center; padding: 10px 6px; border-radius: 8px; line-height: 1.3; min-height: 58px; display: flex; align-items: center; justify-content: center; }
+  .cell { background: #185FA5; color: #E6F1FB; font-size: 20px; font-weight: 600; text-align: center; padding: 10px 4px; border-radius: 8px; min-height: 62px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s, transform 0.1s; border: none; width: 100%; }
+  .cell:hover:not(.used) { background: #378ADD; transform: scale(1.03); }
+  .cell.used { background: #eef2f7; cursor: default; font-size: 22px; border: 1px solid #dde3ec; }
+  .cell.used:hover { transform: none; }
+  .hint { text-align: center; font-size: 12px; color: #8a9ab0; max-width: 720px; margin: 0 auto 6px; }
+  .reset-btn { display: block; margin: 10px auto 0; font-size: 12px; color: #8a9ab0; background: none; border: none; cursor: pointer; text-decoration: underline; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,50,0.55); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 28px 24px 22px; max-width: 520px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+  .m-cat { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8a9ab0; margin-bottom: 6px; }
+  .m-pts { font-size: 13px; font-weight: 600; color: #185FA5; margin-bottom: 14px; }
+  .m-q { font-size: 16px; font-weight: 500; color: #1a1a2e; line-height: 1.6; margin-bottom: 22px; }
+  .answer-box { background: #f4f6f9; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; display: none; border-left: 3px solid #185FA5; }
+  .answer-box.visible { display: block; }
+  .ans-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8a9ab0; margin-bottom: 5px; }
+  .ans-text { font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 8px; }
+  .ans-note { font-size: 13px; color: #5a6a7a; line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 9px 18px; font-size: 13px; border-radius: 8px; border: 1px solid #c8d4e3; background: #fff; color: #1a1a2e; cursor: pointer; font-weight: 500; transition: background 0.12s; }
+  .btn:hover { background: #f4f6f9; }
+  .btn.primary { background: #185FA5; color: #fff; border-color: #185FA5; }
+  .btn.primary:hover { background: #378ADD; border-color: #378ADD; }
+  .btn.correct { background: #e6f7ee; color: #1a6b3c; border-color: #a3d9b8; }
+  .btn.correct:hover { background: #d0f0e0; }
+  .btn.wrong { background: #fdecea; color: #9b2335; border-color: #f5b8b8; }
+  .btn.wrong:hover { background: #fad7d5; }
+
+  .final-banner { display: none; background: #fff; border-radius: 14px; padding: 28px 24px; max-width: 520px; margin: 24px auto 0; text-align: center; border: 1px solid #dde3ec; }
+  .final-banner.visible { display: block; }
+  .final-banner h2 { font-size: 20px; color: #0C447C; margin-bottom: 8px; }
+  .final-banner .final-score { font-size: 40px; font-weight: 700; color: #185FA5; margin: 12px 0 4px; }
+  .final-banner .final-sub { font-size: 14px; color: #5a6a7a; margin-bottom: 20px; }
+  .final-banner .grade { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<h1>Internal Audit Awareness Month</h1>
+<p class="subtitle">Single-player Jeopardy — May 2026</p>
+
+<div class="score-bar">
+  <span class="score-label">Your score</span>
+  <span class="score-val" id="score">$0</span>
+  <span class="progress" id="progress">0 of 25 answered</span>
+</div>
+
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
+<p class="hint">Click a dollar amount to reveal the clue. Read it, then reveal the answer and mark yourself honestly!</p>
+<button class="reset-btn" onclick="resetGame()">↺ Start over</button>
+
+<div class="final-banner" id="final">
+  <h2>Game complete!</h2>
+  <div class="final-score" id="final-score"></div>
+  <div class="final-sub" id="final-sub"></div>
+  <div class="grade" id="final-grade"></div>
+  <button class="btn primary" onclick="resetGame()">Play again</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="m-cat" id="m-cat"></div>
+    <div class="m-pts" id="m-pts"></div>
+    <div class="m-q" id="m-q"></div>
+    <div class="answer-box" id="m-ans">
+      <div class="ans-label">Answer</div>
+      <div class="ans-text" id="m-ans-text"></div>
+      <div class="ans-note" id="m-note"></div>
+    </div>
+    <div class="btn-row" id="btn-row"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {
+    cat: "What Is Audit?",
+    qa: [
+      { q: "Think of this person as a referee at a sports game — they watch what's happening and blow the whistle if something isn't following the rules.", a: "Who is an internal auditor?", note: "Auditors review how things are done and let leadership know if something seems off or risky." },
+      { q: "Just like a doctor checks your health at an annual physical, this is what internal audit does for an organization every year.", a: "What is a health check (or audit review)?", note: "Auditors look at different parts of the organization to make sure things are running safely and correctly." },
+      { q: "Imagine a store security camera — but instead of video, this audit tool looks at receipts, records, and processes to see what really happened.", a: "What is an audit trail (or evidence review)?", note: "Auditors follow the paper trail to confirm that transactions happened the way they were supposed to." },
+      { q: "This is the name for the group of important leaders — think of them as the 'principals' of the school — who internal audit reports to so they stay independent.", a: "What is the audit committee (or board)?", note: "Reporting to the top keeps auditors free from pressure by managers whose work they are reviewing." },
+      { q: "Like a GPS that gives you turn-by-turn directions, this document tells auditors exactly where they are going and what they plan to look at.", a: "What is an audit plan?", note: "The audit plan maps out which areas will be reviewed, when, and why." }
+    ]
+  },
+  {
+    cat: "Spotting Problems",
+    qa: [
+      { q: "A traffic light turns red to warn drivers to stop. In auditing, this is the term for a warning sign that something might be going wrong.", a: "What is a red flag (or risk indicator)?", note: "Auditors are trained to spot these early warning signs before they become big problems." },
+      { q: "Imagine leaving your front door unlocked — that's a risk. The lock on the door is this audit term.", a: "What is a control?", note: "Controls are the safeguards an organization puts in place to prevent mistakes or fraud." },
+      { q: "If one person handles the cash AND counts the money at end of day, that breaks this important rule — like having a fox guard the henhouse.", a: "What is segregation of duties?", note: "Having two different people handle related tasks makes it harder for errors or fraud to go unnoticed." },
+      { q: "Like a hole in a fence that lets animals escape, this is what auditors call a weakness or gap they discover in how an organization operates.", a: "What is a finding (or control gap)?", note: "Findings are the problems or weaknesses auditors document and share with management." },
+      { q: "A smoke detector does not put out fires — it just warns you one might be starting. This type of control works the same way.", a: "What is a detective control?", note: "Detective controls catch problems after they happen, like reviewing expense reports for unusual charges." }
+    ]
+  },
+  {
+    cat: "The Audit Journey",
+    qa: [
+      { q: "Before a chef starts cooking, they read the recipe and gather ingredients. In auditing, this first step where you do your homework is called this.", a: "What is the planning phase?", note: "Auditors research the area they will review so they know what questions to ask and what to look for." },
+      { q: "A home inspector walks through every room, tests the outlets, and checks the pipes. In an audit, this on-the-ground investigation is called this.", a: "What is fieldwork (or testing)?", note: "This is where auditors dig into records, interview people, and gather proof." },
+      { q: "At the end of a school semester, students get a report card. When an audit is done, management gets one of these describing what was found.", a: "What is an audit report?", note: "The report spells out what auditors reviewed, what they found, and what they recommend fixing." },
+      { q: "After a doctor visit, the nurse calls to check if you filled your prescription. Auditors do this same thing months after the report to see if problems were fixed.", a: "What is a follow-up?", note: "Auditors check back to make sure management actually took care of the issues identified." },
+      { q: "A teacher doesn't grade every single paper — they pick a few to represent the whole class. Auditors use this same approach when reviewing transactions.", a: "What is sampling?", note: "Sampling lets auditors test a smaller group to draw conclusions about everything overall." }
+    ]
+  },
+  {
+    cat: "Rules & Honesty",
+    qa: [
+      { q: "A recipe says to use 2 cups of flour, but the baker uses 3. An auditor who checks whether people are following official rules and policies is doing this type of review.", a: "What is a compliance audit?", note: "Compliance audits make sure the organization is following its own rules, as well as laws and regulations." },
+      { q: "Think of this like the unwritten rule that everyone picks up their own trash at a picnic — it's the shared attitude toward doing the right thing set by top leaders.", a: "What is tone at the top?", note: "When leaders model ethical behavior, employees throughout the organization are more likely to follow suit." },
+      { q: "A lifeguard can't save swimmers if they are also in the pool doing laps. This principle says auditors must stay separate from the activities they review.", a: "What is independence?", note: "Auditors need to be unbiased — they should not audit work they were involved in doing." },
+      { q: "Just like a food safety inspector visits restaurants to make sure health codes are followed, this federal law requires companies to prove their financial controls actually work.", a: "What is the Sarbanes-Oxley Act (SOX)?", note: "SOX was passed in 2002 after major corporate scandals to protect investors and the public." },
+      { q: "Imagine a city with police officers, neighborhood watch groups, and security guards all working together. In organizations, this framework describes three similar layers of protection.", a: "What is the Three Lines Model?", note: "The three lines are: management who owns the risks, compliance teams who monitor them, and auditors who independently verify everything." }
+    ]
+  },
+  {
+    cat: "Audit Fun Facts",
+    qa: [
+      { q: "Internal auditors do NOT just look for fraud. This is their much broader goal — like making sure the whole engine of a car runs well, not just checking for flat tires.", a: "What is improving organizational efficiency and effectiveness?", note: "Auditors help organizations run better, safer, and smarter — fraud is just one small piece." },
+      { q: "Like a GPS that recalculates when you take a wrong turn, internal audit does this kind of service to help managers make better decisions — not just point out problems.", a: "What is consulting (or advisory services)?", note: "Auditors can act as trusted advisors, helping teams improve processes before problems happen." },
+      { q: "This month is celebrated every May to shine a spotlight on the important work internal auditors do. You are literally celebrating it right now!", a: "What is Internal Audit Awareness Month?", note: "Organizations use this month to help employees understand what internal audit is and why it matters." },
+      { q: "Just like the warranty on a new appliance gives buyers confidence it works, this is the main thing internal audit provides to leadership and the board.", a: "What is assurance?", note: "Assurance means giving stakeholders confidence that risks are managed and controls are working." },
+      { q: "A weather forecast doesn't just describe today's weather — it predicts what's coming. Modern internal audit focuses more and more on this forward-looking activity.", a: "What is risk-based auditing (or proactive risk assessment)?", note: "Instead of only looking at what happened, auditors help organizations prepare for what might happen next." }
+    ]
+  }
+];
+
+const POINTS = [100, 200, 300, 400, 500];
+let score = 0, answered = 0, used = {}, currentCell = null;
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  DATA.forEach(cat => {
+    const h = document.createElement('div');
+    h.className = 'cat-header';
+    h.textContent = cat.cat;
+    board.appendChild(h);
+  });
+  POINTS.forEach((pts, ri) => {
+    DATA.forEach((cat, ci) => {
+      const key = ci + '-' + ri;
+      const btn = document.createElement('button');
+      if (used[key]) {
+        btn.className = 'cell used';
+        btn.textContent = used[key] === 'correct' ? '✓' : '✗';
+        btn.style.color = used[key] === 'correct' ? '#1a6b3c' : '#9b2335';
+        btn.style.fontSize = '24px';
+      } else {
+        btn.className = 'cell';
+        btn.textContent = '$' + pts;
+        btn.onclick = () => openModal(ci, ri);
+      }
+      board.appendChild(btn);
+    });
+  });
+}
+
+function updateBar() {
+  document.getElementById('score').textContent = '$' + score;
+  document.getElementById('progress').textContent = answered + ' of 25 answered';
+}
+
+function openModal(ci, ri) {
+  const key = ci + '-' + ri;
+  if (used[key]) return;
+  currentCell = { ci, ri, key };
+  document.getElementById('m-cat').textContent = DATA[ci].cat;
+  document.getElementById('m-pts').textContent = '$' + POINTS[ri];
+  document.getElementById('m-q').textContent = DATA[ci].qa[ri].q;
+  document.getElementById('m-ans-text').textContent = DATA[ci].qa[ri].a;
+  document.getElementById('m-note').textContent = DATA[ci].qa[ri].note || '';
+  document.getElementById('m-ans').classList.remove('visible');
+  document.getElementById('btn-row').innerHTML =
+    '<button class="btn primary" onclick="revealAnswer()">Reveal answer</button>' +
+    '<button class="btn" onclick="skipQ()">Skip</button>';
+  document.getElementById('overlay').classList.add('open');
+}
+
+function revealAnswer() {
+  document.getElementById('m-ans').classList.add('visible');
+  const pts = POINTS[currentCell.ri];
+  document.getElementById('btn-row').innerHTML =
+    '<button class="btn correct" onclick="markResult(\'correct\',' + pts + ')">I got it! +$' + pts + '</button>' +
+    '<button class="btn wrong" onclick="markResult(\'wrong\',0)">I missed it</button>';
+}
+
+function markResult(result, pts) {
+  score += pts;
+  answered++;
+  used[currentCell.key] = result;
+  renderBoard();
+  updateBar();
+  closeOverlay();
+  if (answered === 25) setTimeout(showFinal, 400);
+}
+
+function skipQ() { currentCell = null; closeOverlay(); }
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function showFinal() {
+  const pct = Math.round((score / 7500) * 100);
+  let grade = '', color = '';
+  if (pct >= 90) { grade = 'Outstanding! You are an audit all-star!'; color = '#1a6b3c'; }
+  else if (pct >= 70) { grade = 'Great job! You know your audit basics!'; color = '#185FA5'; }
+  else if (pct >= 50) { grade = 'Good effort! Keep exploring internal audit!'; color = '#BA7517'; }
+  else { grade = 'Nice try! Now you know more than you did before!'; color = '#9b2335'; }
+  document.getElementById('final-score').textContent = '$' + score;
+  document.getElementById('final-sub').textContent = pct + '% of $7,500 possible points';
+  const g = document.getElementById('final-grade');
+  g.textContent = grade;
+  g.style.color = color;
+  document.getElementById('final').classList.add('visible');
+  document.getElementById('final').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetGame() {
+  score = 0; answered = 0; used = {};
+  document.getElementById('final').classList.remove('visible');
+  updateBar();
+  renderBoard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderBoard();
+updateBar();
+</script>
+</body>
+</html>
